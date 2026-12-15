@@ -111,7 +111,10 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("NovaGest AI request failed:", {
       name: error?.name,
-      status: error?.status
+      status: error?.status,
+      code: error?.code,
+      type: error?.type,
+      request_id: error?.request_id
     });
 
     return res.status(502).json({
