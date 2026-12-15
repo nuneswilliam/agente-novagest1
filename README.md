@@ -20,7 +20,7 @@ O NovaGest foi concebido para auxiliar na elaboração de:
 - Comunicados internos;
 - Mensagens destinadas a clientes.
 
-O assistente organiza as informações fornecidas pelo usuário e produz uma proposta de texto para revisão humana. **Ele não envia mensagens automaticamente nem substitui a aprovação de uma pessoa.**
+O assistente organiza as informações fornecidas pelo usuário e produz uma proposta de texto para revisão humana. **Ele não envia mensagens automaticamente nem substitui a aprovação de uma pessoa.** O repositório também contém uma interface web demonstrativa que valida campos, prepara modelos locais de texto e monta um prompt para uso em um modelo de IA externo.
 
 ## 3. Ferramenta e abordagem
 
@@ -94,9 +94,9 @@ O uso de dados pessoais deve observar os princípios e as obrigações aplicáve
 
 ## 9. Limitações e melhorias futuras
 
-O protótipo depende das instruções configuradas no ChatGPT e das informações inseridas pelo usuário. Nesta etapa, não foi demonstrada integração com CRM, banco de dados, WhatsApp, serviço de e-mail ou plataforma externa de automação.
+O protótipo depende das instruções configuradas no ChatGPT e das informações inseridas pelo usuário. A interface web desta versão funciona no navegador com lógica local em JavaScript. Ela ainda não utiliza um modelo de IA por API. Também não foi demonstrada integração com CRM, banco de dados, WhatsApp, serviço de e-mail ou plataforma externa de automação.
 
-Também não foram implementados envio automático de mensagens, armazenamento estruturado de registros ou testes automatizados de software.
+Também não foram implementados chamada a API de IA, envio automático de mensagens, armazenamento estruturado de registros ou testes automatizados de software.
 
 Possibilidades futuras:
 - Integração com ferramentas de gestão e atendimento;
@@ -109,20 +109,26 @@ Essas possibilidades são propostas futuras, não funcionalidades já entregues.
 
 ## 10. Como utilizar o protótipo
 
-1. Acesse o Projeto do ChatGPT configurado para o NovaGest.
-2. Informe tipo de comunicação, objetivo, público, canal e informações principais.
-3. Acrescente o tom desejado e eventuais restrições.
-4. Responda às perguntas de validação caso faltem informações essenciais.
-5. Analise os quatro blocos apresentados.
-6. Revise os dados e aprove o conteúdo antes de utilizá-lo.
+1. Abra a interface web pelo arquivo `index.html` ou pela publicação do GitHub Pages, quando habilitada.
+2. Preencha os campos obrigatórios e selecione o tipo de comunicação.
+3. Clique em **Validar e preparar comunicação**.
+4. Revise a classificação, a proposta local e os pontos de revisão humana.
+5. Se desejar uma resposta gerada por IA, copie o prompt e utilize-o em um modelo de IA autorizado.
+6. Para continuar usando o protótipo conversacional, acesse o Projeto do ChatGPT configurado para o NovaGest.
+
+A interface web não realiza inferência de IA nesta versão; a proposta local é um modelo inicial baseado no tipo de comunicação.
+
 
 ## 11. Estrutura do repositório
 
-O repositório organiza os artefatos documentais do protótipo. Esses arquivos apoiam a configuração e a reprodução do assistente no ChatGPT; não constituem, por si só, uma aplicação integrada ou executável.
+O repositório contém uma interface web estática demonstrativa e os artefatos documentais do protótipo. A interface pode ser aberta no navegador, mas ainda não está conectada a um modelo de IA por API.
 
 ```text
 .
 ├── README.md
+├── index.html
+├── styles.css
+├── app.js
 ├── README_NovaGest_atualizado (1).md
 ├── docs/
 │   ├── fluxo_de_funcionamento.md
