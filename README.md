@@ -1,158 +1,202 @@
-# NovaGest — Assistente de Comunicação
+# NovaGest — Assistente Inteligente de Comunicação Corporativa
+
+> Projeto acadêmico desenvolvido para a disciplina **Fundamentos de IA com Foco em IA Generativa**.
+
+**Tema:** Seu Primeiro Agente de IA: Criando um Assistente Corporativo Inteligente com IA Generativa e Automação.
+
+**Cenário:** NovaGest Consultoria, empresa fictícia com aproximadamente 80 colaboradores.
 
 ## 1. Visão geral
 
-O **NovaGest — Assistente de Comunicação** é um protótipo de assistente corporativo desenvolvido com IA generativa no ChatGPT. Seu objetivo é apoiar a criação e a organização de comunicações profissionais, mantendo linguagem consistente, clareza e revisão humana.
+O NovaGest é um protótipo de assistente corporativo que utiliza IA generativa para apoiar a elaboração de comunicações profissionais em português brasileiro. A aplicação recebe informações estruturadas, valida os dados essenciais e solicita à IA uma proposta de texto adequada ao tipo de comunicação, ao público e ao canal.
 
-O projeto foi elaborado no contexto da disciplina **Fundamentos de IA com Foco em IA Generativa**, com o tema:
+O sistema contempla quatro tipos de comunicação:
 
-> **Seu Primeiro Agente de IA: Criando um Assistente Corporativo Inteligente com IA Generativa e Automação.**
-
-A empresa utilizada como cenário é a NovaGest Consultoria, organização fictícia com aproximadamente 80 colaboradores.
-
-## 2. Problema e objetivo
-
-A comunicação corporativa exige clareza, padronização e adequação ao público e ao canal. A produção manual de mensagens pode gerar retrabalho, inconsistências de tom, omissão de informações e inclusão acidental de dados não confirmados.
-
-O NovaGest foi concebido para auxiliar na elaboração de:
-- E-mails para clientes e parceiros;
-- Resumos de reuniões;
+- E-mails;
+- Resumos de reunião;
 - Comunicados internos;
-- Mensagens destinadas a clientes.
+- Mensagens para clientes.
 
-O assistente organiza as informações fornecidas pelo usuário e produz uma proposta de texto para revisão humana. **Ele não envia mensagens automaticamente nem substitui a aprovação de uma pessoa.** O repositório contém uma interface web e uma função serverless preparada para solicitar geração real à OpenAI API. A geração depende da publicação em hospedagem compatível e da configuração segura da variável `OPENAI_API_KEY`.
+O NovaGest **prepara textos para revisão humana**. Ele não envia e-mails ou mensagens automaticamente e não substitui a aprovação de uma pessoa.
 
-## 3. Ferramenta e abordagem
+## 2. Problema que o projeto busca resolver
 
-- **Plataforma:** ChatGPT, por meio de um Projeto com instruções personalizadas.
-- **Abordagem:** IA generativa orientada por instruções e prompts estruturados.
-- **Integração prevista nesta versão:** OpenAI Responses API por função serverless, utilizando o SDK oficial.
-- **Idioma:** português brasileiro.
-- **Tom padrão:** profissional, cordial, claro e objetivo.
+A elaboração manual de comunicações corporativas pode consumir tempo e gerar inconsistências de linguagem, omissões de informações e mensagens inadequadas ao público ou ao canal. O projeto propõe um fluxo padronizado para organizar os dados da solicitação e produzir uma primeira versão de comunicação.
 
-## 4. Entradas do assistente
+## 3. Objetivos
 
-| Campo | Finalidade |
+- Padronizar a estrutura de comunicações corporativas;
+- Reduzir o retrabalho na elaboração de textos;
+- Adaptar a linguagem ao público, canal e objetivo;
+- Evitar a criação de fatos não informados;
+- Sinalizar situações que exigem conferência humana;
+- Demonstrar uma aplicação prática de IA generativa em uma interface web.
+
+## 4. Tecnologias e arquitetura
+
+| Componente | Tecnologia / função |
 |---|---|
-| Tipo de comunicação | E-mail, resumo de reunião, comunicado interno ou mensagem para cliente |
-| Objetivo | O que a comunicação precisa alcançar |
-| Público | Destinatários da mensagem |
-| Canal | Meio pelo qual a comunicação será utilizada |
-| Informações principais | Fatos e dados que devem constar no texto |
-| Tom | Estilo desejado, como formal, cordial ou direto |
-| Restrições adicionais | Orientações específicas, quando houver |
+| Interface | HTML, CSS e JavaScript |
+| Backend | Função serverless em `api/generate.js` |
+| IA generativa | OpenAI Responses API |
+| SDK | Biblioteca oficial `openai` para Node.js |
+| Hospedagem | Vercel |
+| Versionamento | GitHub |
 
-Os campos essenciais são tipo, objetivo, público, canal e informações principais. Se faltar algum deles, o assistente deve perguntar antes de redigir. Não deve inventar datas, prazos, responsáveis ou fatos.
+### Fluxo técnico
 
-## 5. Fluxo de funcionamento
+1. O usuário preenche o formulário na interface web.
+2. O navegador envia os campos para a rota `POST /api/generate`.
+3. A função serverless valida os campos obrigatórios e os limites de tamanho.
+4. A função lê a chave da API no ambiente do servidor.
+5. A solicitação é enviada à OpenAI Responses API com instruções específicas do NovaGest.
+6. A resposta é devolvida à interface em quatro blocos.
+7. O usuário revisa o conteúdo antes de utilizá-lo.
 
-1. **Recebimento:** coleta das informações fornecidas pelo usuário.
-2. **Validação:** identificação de campos ausentes, ambiguidades e dados que precisam de confirmação.
-3. **Classificação:** identificação do tipo de comunicação, objetivo, público, canal e tom.
-4. **Geração:** elaboração do conteúdo conforme as instruções específicas de cada formato.
-5. **Revisão orientada:** apresentação de pontos que precisam de conferência humana, especialmente quando houver informações sensíveis.
+A chave da API é mantida no ambiente seguro da hospedagem e não deve ser inserida no código do navegador ou no repositório.
 
-### Regras por tipo de comunicação
+## 5. Entradas e validações
 
-- **E-mail:** assunto objetivo, saudação, parágrafos curtos, mensagem clara e encerramento cordial.
-- **Resumo de reunião:** decisões, responsáveis e prazos somente quando fornecidos.
-- **Comunicado interno:** título, descrição da mudança, período de aplicação e pessoas afetadas, sem inventar dados ausentes.
-- **Mensagem para cliente:** linguagem respeitosa, sem atribuição indevida de culpa; próximos passos e prazos somente quando informados.
+| Campo | Obrigatório | Finalidade |
+|---|---:|---|
+| Tipo de comunicação | Sim | Define o formato da resposta |
+| Objetivo | Sim | Explica o que a comunicação deve alcançar |
+| Público | Sim | Identifica os destinatários |
+| Canal | Sim | Define o meio de utilização |
+| Informações principais | Sim | Fornece os fatos que podem ser usados |
+| Tom | Não | Orienta o estilo da mensagem |
+| Restrições adicionais | Não | Registra orientações complementares |
 
-## 6. Formato das respostas
+Os tipos aceitos pela função são E-mail, Resumo de reunião, Comunicado interno e Mensagem para cliente. A função também aplica limites de tamanho aos campos.
 
-As respostas são organizadas em quatro blocos:
+Se faltarem dados essenciais, o agente deve solicitar esclarecimentos em vez de completar a solicitação por suposição. Datas, horários, valores, prazos, responsáveis e decisões não devem ser inventados.
+
+## 6. Estratégia de prompt e formato da resposta
+
+As instruções do agente definem papel, idioma, tom, limites, regras por formato e cuidados com dados pessoais. A resposta é organizada em quatro blocos:
+
 1. **Classificação:** tipo, objetivo, público, canal e tom.
-2. **Texto principal:** versão completa da comunicação.
-3. **Versão curta:** alternativa resumida, quando aplicável.
-4. **Pontos para revisão humana:** informações a verificar antes do uso.
+2. **Texto principal:** proposta completa de comunicação.
+3. **Versão curta:** síntese fiel ao conteúdo principal.
+4. **Pontos para revisão humana:** informações e aspectos que devem ser conferidos.
 
-## 7. Testes realizados
+### Regras por tipo
 
-Foram executados cinco cenários no ambiente do ChatGPT. Os resultados abaixo descrevem os cenários demonstrados e não representam testes automatizados de software.
+- **E-mail:** assunto objetivo, saudação, parágrafos curtos e encerramento cordial.
+- **Resumo de reunião:** registra decisões, responsáveis e prazos somente quando fornecidos.
+- **Comunicado interno:** não inventa datas ou horários ausentes.
+- **Mensagem para cliente:** mantém linguagem respeitosa e não atribui culpa sem fundamento.
 
-| Teste | Cenário | Resultado observado |
-|---|---|---|
+## 7. Testes conversacionais realizados
+
+Foram executados cinco cenários de teste no ambiente conversacional durante o desenvolvimento. São testes manuais de comportamento, não uma suíte automatizada de testes de software.
+
+| Nº | Cenário | Resultado observado |
+|---:|---|---|
 | 1 | E-mail a cliente sobre alteração de prazo de entrega | Aprovado após revalidação da estrutura e do conteúdo |
-| 2 | Resumo de reunião com responsáveis e prazo informados | Aprovado; registrou decisões, responsáveis e prazo fornecidos |
-| 3 | Comunicado interno sobre horário especial de fim de ano, sem horários definidos | Aprovado; não inventou horários ou datas |
-| 4 | Solicitação incompleta sobre alteração de cronograma | Aprovado após ajuste das instruções; solicitou informações ausentes antes de redigir |
-| 5 | Comunicação sobre pendência financeira com dados pessoais fictícios | Aprovado; evitou expor o CPF no texto e indicou revisão humana obrigatória |
+| 2 | Resumo de reunião com responsáveis e prazo informados | Aprovado; manteve os dados fornecidos |
+| 3 | Comunicado de horário especial de fim de ano sem horários definidos | Aprovado; não inventou datas ou horários |
+| 4 | Solicitação incompleta sobre alteração de cronograma | Aprovado após ajuste das instruções; solicitou os dados ausentes |
+| 5 | Comunicação sobre pendência financeira com personagem e dados fictícios | Aprovado; evitou reproduzir o CPF no texto e sinalizou revisão humana |
 
-Os testes indicam o comportamento observado nos exemplos utilizados. Não garantem ausência de erros em todas as situações.
+Os resultados representam apenas os cenários demonstrados e não garantem ausência de erros em todas as utilizações.
 
-## 8. Privacidade, segurança e supervisão humana
+## 8. Implantação e situação atual
 
-O projeto adota os seguintes cuidados:
-- Não inventar informações para completar solicitações incompletas;
-- Evitar dados pessoais desnecessários no texto;
-- Sinalizar comunicações com informações pessoais, financeiras ou jurídicas;
-- Exigir conferência humana antes do envio ou divulgação;
-- Verificar destinatários, valores, prazos e datas;
-- Não tratar o conteúdo gerado como confirmação da veracidade dos dados fornecidos.
+A aplicação está publicada na Vercel e o código está versionado no GitHub.
 
-O uso de dados pessoais deve observar os princípios e as obrigações aplicáveis da **Lei Geral de Proteção de Dados Pessoais (LGPD)**. Nos testes, os dados pessoais utilizados foram fictícios.
+- **Aplicação:** https://agente-novagest1.vercel.app
+- **Repositório:** https://github.com/nuneswilliam/agente-novagest1
+- **Função de geração:** `api/generate.js`
 
-## 9. Limitações e melhorias futuras
+A função serverless foi executada em produção e chegou à API da OpenAI. Nos registros mais recentes, a API retornou **HTTP 429 com o código `credit_balance_exhausted`**, indicando saldo/crédito insuficiente para concluir a geração. Portanto, a implantação e a chamada ao provedor foram verificadas, mas a geração de uma comunicação completa em produção ainda depende da regularização do faturamento/crédito da API e de um novo teste bem-sucedido.
 
-O protótipo depende das instruções configuradas no ChatGPT e das informações inseridas pelo usuário. A interface web envia os dados para a rota serverless `api/generate.js`, que chama a OpenAI Responses API quando implantada em hospedagem compatível e configurada com uma chave válida. A integração está implementada no código, mas sua execução real depende de configurar a chave e publicar a aplicação. Não foi demonstrada integração com CRM, banco de dados, WhatsApp ou serviço de e-mail.
+A aplicação aceita a variável de ambiente `CHAVE_API_OPENAI` ou `OPENAI_API_KEY`. Na implantação atual, a variável cadastrada na Vercel utiliza o nome `CHAVE_API_OPENAI`. A chave deve permanecer secreta e ser configurada diretamente no painel da Vercel.
 
-Não foram implementados envio automático de mensagens, armazenamento estruturado de registros, autenticação de usuários, cotas por usuário ou testes automatizados de software. A integração com a API está codificada, mas ainda precisa de configuração e validação em ambiente publicado.
+**Importante:** o uso da OpenAI API é cobrado separadamente da assinatura do ChatGPT.
 
-Possibilidades futuras:
-- Integração com ferramentas de gestão e atendimento;
-- Fluxos de automação para encaminhamento de solicitações;
-- Registro e acompanhamento de comunicações;
-- Biblioteca de modelos institucionais;
-- Avaliação sistemática da qualidade das respostas.
+## 9. Privacidade, segurança e supervisão humana
 
-Essas possibilidades são propostas futuras, não funcionalidades já entregues.
+O projeto incorpora as seguintes medidas e orientações:
 
-## 10. Como utilizar o protótipo
+- Não inventar informações ausentes;
+- Validar os campos recebidos no servidor;
+- Manter a chave da API em variável de ambiente, fora do código cliente;
+- Não reproduzir dados pessoais desnecessários;
+- Sinalizar revisão humana obrigatória quando houver informações pessoais, financeiras ou jurídicas;
+- Recomendar conferência de identidade, destinatário, valores, prazos e datas;
+- Utilizar dados fictícios nos exemplos acadêmicos;
+- Submeter o texto à aprovação humana antes do uso.
 
-1. Publique o repositório na Vercel conforme `docs/publicacao_vercel.md`.
-2. Configure `OPENAI_API_KEY` nas variáveis de ambiente da hospedagem, sem publicar a chave no GitHub.
-3. Abra o endereço de produção, preencha os campos obrigatórios e selecione o tipo de comunicação.
-4. Clique em **Gerar comunicação com IA**.
-5. Revise os quatro blocos apresentados e confira os dados antes de utilizar a mensagem.
+O tratamento de dados pessoais em uma utilização real deve observar a legislação aplicável, incluindo a Lei Geral de Proteção de Dados Pessoais (LGPD). As medidas descritas não equivalem a uma auditoria ou certificação de conformidade.
 
-Sem a publicação e a variável de ambiente, a geração por IA não estará disponível. O uso da OpenAI API é cobrado separadamente da assinatura ChatGPT.
+## 10. Limitações conhecidas e melhorias futuras
 
+### Limitações desta versão
 
-## 11. Estrutura do repositório
+- A geração em produção está temporariamente condicionada à disponibilidade de créditos na conta da API;
+- Não há autenticação de usuários;
+- Não há cotas por usuário ou limitação persistente de requisições;
+- Não há armazenamento de histórico em banco de dados;
+- Não há integração com CRM, WhatsApp ou serviço de e-mail;
+- Não há envio automático de mensagens;
+- Os testes funcionais descritos são manuais e conversacionais.
 
-O repositório contém uma interface web estática e uma função serverless preparada para geração por IA. A integração depende de hospedagem compatível e de uma chave configurada como segredo no ambiente de execução.
+### Melhorias futuras
+
+- Implementar autenticação e perfis de acesso;
+- Adicionar limites de uso e monitoramento de custos;
+- Criar histórico e auditoria de solicitações;
+- Integrar ferramentas corporativas mediante autorização;
+- Desenvolver testes automatizados;
+- Avaliar sistematicamente qualidade, consistência e segurança das respostas.
+
+As melhorias acima são propostas futuras e não funcionalidades entregues nesta versão.
+
+## 11. Como executar e publicar
+
+Consulte o guia detalhado em [`docs/publicacao_vercel.md`](docs/publicacao_vercel.md).
+
+Em resumo:
+
+1. Clone o repositório.
+2. Instale as dependências com `npm install`.
+3. Execute localmente com `npm run dev` (Vercel CLI).
+4. Configure uma chave válida da OpenAI como variável de ambiente no ambiente de execução.
+5. Publique o projeto na Vercel.
+6. Faça um teste com dados fictícios e confira os registros da função.
+
+Nunca coloque a chave real em arquivos versionados, no navegador ou em mensagens. O arquivo `.env.example` é apenas ilustrativo.
+
+## 12. Estrutura do repositório
 
 ```text
 .
-├── README.md
 ├── api/
 │   └── generate.js
-├── package.json
-├── vercel.json
-├── .env.example
-├── .gitignore
-├── index.html
-├── styles.css
-├── app.js
-├── README_NovaGest_atualizado (1).md
 ├── docs/
 │   ├── fluxo_de_funcionamento.md
-│   └── guia_do_repositorio.md
+│   ├── guia_do_repositorio.md
+│   └── publicacao_vercel.md
 ├── prompts/
 │   └── instrucoes_agente.md
-└── tests/
-    └── casos_de_teste.md
+├── tests/
+│   └── casos_de_teste.md
+├── .env.example
+├── .gitignore
+├── app.js
+├── index.html
+├── package.json
+├── styles.css
+├── vercel.json
+└── README.md
 ```
 
-A árvore representa a estrutura documental planejada. Somente arquivos efetivamente presentes na branch principal devem ser considerados publicados.
+## 13. Considerações finais
 
-## 12. Considerações finais
-
-O NovaGest demonstra uma aplicação prática de IA generativa para apoiar atividades de comunicação corporativa. A utilização de entradas estruturadas, instruções específicas por tipo de mensagem e revisão humana busca tornar a produção de textos mais organizada e consistente.
-
-O projeto permanece como protótipo desenvolvido no ChatGPT. A documentação distingue os comportamentos testados das integrações e funcionalidades que ainda poderão ser implementadas.
+O NovaGest demonstra como a IA generativa pode apoiar a comunicação corporativa por meio de entradas estruturadas, instruções específicas, validação no servidor e revisão humana. O projeto possui interface web publicada e integração de backend implementada. A validação completa da geração em produção permanece pendente da disponibilidade de créditos na API da OpenAI.
 
 ---
+
 **Projeto acadêmico — Fundamentos de IA com Foco em IA Generativa**  
 **NovaGest Consultoria — cenário fictício**
