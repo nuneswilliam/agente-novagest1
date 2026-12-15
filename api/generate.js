@@ -1,7 +1,5 @@
 import OpenAI from "openai";
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
 const requiredFields = ["type", "objective", "audience", "channel", "facts"];
 const maxLengths = {
   type: 60,
@@ -52,11 +50,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  const apiKey = process.env.OPENAI_API_KEY || process.env.CHAVE_API_OPENAI;
+  if (!apiKey) {
     return res.status(503).json({
-      error: "A integração de IA ainda não foi configurada. Cadastre OPENAI_API_KEY nas variáveis de ambiente do serviço de hospedagem."
+      error: "A integração de IA ainda não foi configurada. Cadastre OPENAI_API_KEY ou CHAVE_API_OPENAI nas variáveis de ambiente do serviço de hospedagem."
     });
   }
+
+  const client = new OpenAI({ apiKey });
 
   const invalid = validate(req.body);
   if (invalid) {
