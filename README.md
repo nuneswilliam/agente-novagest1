@@ -20,12 +20,13 @@ O NovaGest foi concebido para auxiliar na elaboração de:
 - Comunicados internos;
 - Mensagens destinadas a clientes.
 
-O assistente organiza as informações fornecidas pelo usuário e produz uma proposta de texto para revisão humana. **Ele não envia mensagens automaticamente nem substitui a aprovação de uma pessoa.** O repositório também contém uma interface web demonstrativa que valida campos, prepara modelos locais de texto e monta um prompt para uso em um modelo de IA externo.
+O assistente organiza as informações fornecidas pelo usuário e produz uma proposta de texto para revisão humana. **Ele não envia mensagens automaticamente nem substitui a aprovação de uma pessoa.** O repositório contém uma interface web e uma função serverless preparada para solicitar geração real à OpenAI API. A geração depende da publicação em hospedagem compatível e da configuração segura da variável `OPENAI_API_KEY`.
 
 ## 3. Ferramenta e abordagem
 
 - **Plataforma:** ChatGPT, por meio de um Projeto com instruções personalizadas.
 - **Abordagem:** IA generativa orientada por instruções e prompts estruturados.
+- **Integração prevista nesta versão:** OpenAI Responses API por função serverless, utilizando o SDK oficial.
 - **Idioma:** português brasileiro.
 - **Tom padrão:** profissional, cordial, claro e objetivo.
 
@@ -94,9 +95,9 @@ O uso de dados pessoais deve observar os princípios e as obrigações aplicáve
 
 ## 9. Limitações e melhorias futuras
 
-O protótipo depende das instruções configuradas no ChatGPT e das informações inseridas pelo usuário. A interface web desta versão funciona no navegador com lógica local em JavaScript. Ela ainda não utiliza um modelo de IA por API. Também não foi demonstrada integração com CRM, banco de dados, WhatsApp, serviço de e-mail ou plataforma externa de automação.
+O protótipo depende das instruções configuradas no ChatGPT e das informações inseridas pelo usuário. A interface web envia os dados para a rota serverless `api/generate.js`, que chama a OpenAI Responses API quando implantada em hospedagem compatível e configurada com uma chave válida. A integração está implementada no código, mas sua execução real depende de configurar a chave e publicar a aplicação. Não foi demonstrada integração com CRM, banco de dados, WhatsApp ou serviço de e-mail.
 
-Também não foram implementados chamada a API de IA, envio automático de mensagens, armazenamento estruturado de registros ou testes automatizados de software.
+Não foram implementados envio automático de mensagens, armazenamento estruturado de registros, autenticação de usuários, cotas por usuário ou testes automatizados de software. A integração com a API está codificada, mas ainda precisa de configuração e validação em ambiente publicado.
 
 Possibilidades futuras:
 - Integração com ferramentas de gestão e atendimento;
@@ -109,23 +110,28 @@ Essas possibilidades são propostas futuras, não funcionalidades já entregues.
 
 ## 10. Como utilizar o protótipo
 
-1. Abra a interface web pelo arquivo `index.html` ou pela publicação do GitHub Pages, quando habilitada.
-2. Preencha os campos obrigatórios e selecione o tipo de comunicação.
-3. Clique em **Validar e preparar comunicação**.
-4. Revise a classificação, a proposta local e os pontos de revisão humana.
-5. Se desejar uma resposta gerada por IA, copie o prompt e utilize-o em um modelo de IA autorizado.
-6. Para continuar usando o protótipo conversacional, acesse o Projeto do ChatGPT configurado para o NovaGest.
+1. Publique o repositório na Vercel conforme `docs/publicacao_vercel.md`.
+2. Configure `OPENAI_API_KEY` nas variáveis de ambiente da hospedagem, sem publicar a chave no GitHub.
+3. Abra o endereço de produção, preencha os campos obrigatórios e selecione o tipo de comunicação.
+4. Clique em **Gerar comunicação com IA**.
+5. Revise os quatro blocos apresentados e confira os dados antes de utilizar a mensagem.
 
-A interface web não realiza inferência de IA nesta versão; a proposta local é um modelo inicial baseado no tipo de comunicação.
+Sem a publicação e a variável de ambiente, a geração por IA não estará disponível. O uso da OpenAI API é cobrado separadamente da assinatura ChatGPT.
 
 
 ## 11. Estrutura do repositório
 
-O repositório contém uma interface web estática demonstrativa e os artefatos documentais do protótipo. A interface pode ser aberta no navegador, mas ainda não está conectada a um modelo de IA por API.
+O repositório contém uma interface web estática e uma função serverless preparada para geração por IA. A integração depende de hospedagem compatível e de uma chave configurada como segredo no ambiente de execução.
 
 ```text
 .
 ├── README.md
+├── api/
+│   └── generate.js
+├── package.json
+├── vercel.json
+├── .env.example
+├── .gitignore
 ├── index.html
 ├── styles.css
 ├── app.js
