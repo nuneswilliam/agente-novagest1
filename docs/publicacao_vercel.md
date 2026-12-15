@@ -1,65 +1,66 @@
 # Publicação e configuração da integração de IA
 
-## 1. Arquitetura desta versão
+## 1. Arquitetura
 
-A aplicação utiliza:
-- Interface estática: HTML, CSS e JavaScript.
+- Interface: HTML, CSS e JavaScript.
 - Função serverless: `api/generate.js`.
-- Provedor de IA: OpenAI API, por meio do SDK oficial `openai`.
-- Hospedagem prevista: Vercel.
+- Provedor de IA: OpenAI Responses API, por meio do SDK oficial `openai`.
+- Hospedagem: Vercel.
 
-A chave da API é lida exclusivamente no servidor pela variável de ambiente `OPENAI_API_KEY`. Ela não deve ser enviada ao navegador nem armazenada no GitHub.
+A função procura a chave no servidor, nesta ordem: `OPENAI_API_KEY` ou `CHAVE_API_OPENAI`. Na implantação atual, a variável cadastrada na Vercel utiliza o nome `CHAVE_API_OPENAI`.
 
-## 2. Criar e configurar a chave
+## 2. Configurar a chave
 
 1. Acesse https://platform.openai.com/api-keys.
-2. Crie uma chave de API para o projeto.
-3. Não envie a chave por conversa, e-mail ou arquivo.
-4. No painel da Vercel, abra o projeto e entre em **Settings → Environment Variables**.
-5. Crie a variável `OPENAI_API_KEY` e cole o valor diretamente no campo seguro da Vercel.
-6. Selecione os ambientes necessários (Production e, se desejar, Preview).
-7. Salve a variável e faça um novo deployment para que ela seja aplicada.
+2. Crie uma chave secreta para o projeto.
+3. Copie a chave no momento da criação e mantenha-a em local seguro.
+4. Na Vercel, abra o projeto e entre em **Settings → Environment Variables**.
+5. Cadastre a chave diretamente no campo de valor da variável `CHAVE_API_OPENAI` (ou `OPENAI_API_KEY`).
+6. Selecione o ambiente desejado, incluindo **Production** para a aplicação publicada.
+7. Salve a variável e faça um novo deployment para aplicar alterações.
 
-**Cobrança:** o uso da OpenAI API é faturado separadamente da assinatura ChatGPT. Confira a configuração de faturamento e os limites de uso antes de ativar a aplicação.
+Nunca compartilhe a chave em conversas, capturas de tela, arquivos públicos ou no GitHub.
+
+**Cobrança:** o uso da OpenAI API é faturado separadamente da assinatura ChatGPT. Confira o faturamento, os créditos e os limites de uso na plataforma OpenAI.
 
 ## 3. Publicar na Vercel
 
 1. Acesse https://vercel.com/new.
 2. Importe o repositório `nuneswilliam/agente-novagest1`.
-3. Mantenha a raiz do projeto como diretório raiz.
-4. O projeto usa `package.json` e `vercel.json`; não é necessário comando de build para esta aplicação estática com função serverless.
-5. Antes de testar geração real, configure `OPENAI_API_KEY` nas variáveis de ambiente.
-6. Conclua o deployment.
+3. Mantenha o diretório raiz do projeto.
+4. Configure a variável de ambiente antes de testar a geração real.
+5. Conclua o deployment e aguarde o status **Ready / Pronto**.
 
-Após publicar, a interface ficará disponível no domínio atribuído pela Vercel. A chamada do navegador para `/api/generate` será encaminhada à função serverless.
+A interface chama a função serverless por meio da rota `POST /api/generate`.
 
-## 4. Teste de integração
+## 4. Testar a integração
 
-Com a aplicação publicada e a variável configurada:
-1. Abra o endereço de produção.
-2. Selecione E-mail.
-3. Informe objetivo, público, canal e fatos fictícios, sem dados pessoais reais.
-4. Clique em **Gerar comunicação com IA**.
-5. Confirme se aparecem os quatro blocos: classificação, texto principal, versão curta e pontos para revisão humana.
-6. Teste uma solicitação sem campo obrigatório e confirme que a interface bloqueia o envio.
+1. Abra o domínio de produção.
+2. Preencha os campos obrigatórios com dados fictícios.
+3. Clique em **Gerar comunicação com IA**.
+4. Confira os quatro blocos: classificação, texto principal, versão curta e pontos para revisão humana.
+5. Teste também a validação de campos obrigatórios.
 
-## 5. Diagnóstico
+## 5. Diagnóstico de erros
 
-- **503 — integração não configurada:** confirme se `OPENAI_API_KEY` existe nas variáveis de ambiente e refaça o deployment.
-- **502 — falha ao gerar:** confira os logs da função na Vercel, a validade da chave, o acesso ao modelo e o faturamento da API.
-- **400 — campo inválido:** revise os campos obrigatórios e seus limites.
-- **405 — método não permitido:** a rota aceita somente POST.
+- **503:** a função não encontrou a variável de ambiente. Confira o nome e o ambiente configurado e publique novamente.
+- **400:** campo obrigatório ausente, tipo não permitido ou limite de tamanho excedido.
+- **401:** autenticação rejeitada. Verifique se a chave completa está correta, ativa e associada à conta/projeto esperado.
+- **429 / `credit_balance_exhausted`:** a API informou saldo ou crédito insuficiente. Confira faturamento e créditos na plataforma OpenAI.
+- **502:** a função não conseguiu concluir a solicitação. Consulte os registros da função na Vercel para identificar o status e o código retornados pelo provedor.
+- **405:** a rota aceita somente requisições POST.
 
-## 6. Segurança
+Na captura de diagnóstico, nunca exponha o valor da chave.
 
-- Nunca coloque a chave no `app.js`, no HTML, em variáveis `VITE_*` ou em arquivos versionados.
-- O arquivo `.env.example` contém apenas um valor ilustrativo.
+## 6. Segurança e limitações
+
+- Não coloque a chave em `app.js`, HTML, CSS, arquivos versionados ou variáveis públicas do navegador.
+- O arquivo `.env.example` contém apenas um exemplo ilustrativo.
 - O `.gitignore` exclui arquivos `.env`.
-- Use dados fictícios durante os testes.
-- Não registre o corpo das solicitações nos logs.
-- A chamada de geração usa `store: false`.
-- A revisão humana continua obrigatória antes de utilizar qualquer comunicação.
+- A chamada à API utiliza `store: false`.
+- Use dados fictícios nos testes e mantenha revisão humana antes de utilizar qualquer comunicação.
+- Esta versão não implementa autenticação, cotas por usuário, rate limiting persistente, histórico em banco de dados ou envio automático de mensagens.
 
-## 7. Limitações conhecidas
+## 7. Situação verificada em produção
 
-Esta versão ainda não implementa autenticação de usuários, controle de cotas por usuário, limitação persistente de requisições ou armazenamento de histórico. Antes de disponibilizar publicamente para uma equipe, essas medidas devem ser avaliadas e implementadas.
+A aplicação foi publicada na Vercel e a rota `/api/generate` foi executada. Os registros confirmaram que uma solicitação chegou à OpenAI e recebeu HTTP 429 com o código `credit_balance_exhausted`. Isso indica que a chamada foi autenticada, mas não pôde ser concluída por insuficiência de crédito/saldo. A geração completa em produção deve ser testada novamente após a regularização do faturamento da API.
